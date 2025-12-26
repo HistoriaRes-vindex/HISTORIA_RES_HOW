@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HISTORIA RES: Interactive Workflow Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        :root {
+            --primary: #1a237e;
+            --secondary: #283593;
+            --accent: #5c6bc0;
+            --success: #2e7d32;
+            --warning: #f57c00;
+            --danger: #c62828;
+            --light: #e8eaf6;
+            --dark: #0d0d2b;
+            --timeline-color: #3949ab;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d0d2b 0%, #1a237e 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+        
+        .logo h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #5c6bc0, #8e99f3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .current-year {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+            display: inline-block;
+            border: 2px solid rgba(255, 107, 107, 0.5);
+        }
+        
+        .main-slogan {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf7f, #4d96ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 2rem 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: sloganGlow 3s infinite alternate;
+        }
+        
+        @keyframes sloganGlow {
+            0% { text-shadow: 0 5px 15px rgba(255, 107, 107, 0.5); }
+            33% { text-shadow: 0 5px 15px rgba(255, 217, 61, 0.5); }
+            66% { text-shadow: 0 5px 15px rgba(107, 207, 127, 0.5); }
+            100% { text-shadow: 0 5px 15px rgba(77, 150, 255, 0.5); }
+        }
+        
+        .slogan-subtitle {
+            font-style: italic;
+            color: #9fa8da;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+            padding: 1rem 0;
+            border-top: 2px solid rgba(92, 107, 192, 0.3);
+            border-bottom: 2px solid rgba(92, 107, 192, 0.3);
+        }
+        
+        .slogan-explanation {
+            background: rgba(92, 107, 192, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 900px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .slogan-explanation h3 {
+            color: #8e99f3;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .statute-limitations {
+            background: rgba(198, 40, 40, 0.1);
+            border: 2px solid rgba(198, 40, 40, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .statute-limitations h4 {
+            color: #ef5350;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .explanation-points {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 1rem;
+        }
+        
+        .explanation-point {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .explanation-point i {
+            color: #ffd93d;
+            margin-right: 10px;
+        }
+        
+        .workflow-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: relative;
+            margin-top: 2rem;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: absolute;
+            left: 100px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #3949ab, #5c6bc0);
+            z-index: 1;
+        }
+        
+        /* Phase Cards */
+        .phase {
+            display: flex;
+            gap: 40px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .phase-header {
+            width: 200px;
+            padding: 20px;
+            background: rgba(28, 35, 126, 0.8);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-left: 5px solid var(--accent);
+        }
+        
+        .phase-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #8e99f3;
+        }
+        
+        .phase-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .phase-duration {
+            font-size: 0.9rem;
+            color: #9fa8da;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        /* Steps Container */
+        .steps-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .step {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-color: rgba(92, 107, 192, 0.5);
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--timeline-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .step-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #c5cae9;
+        }
+        
+        .step-description {
+            color: #b0b6e0;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .step-details {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .step.active .step-details {
+            display: block;
+        }
+        
+        .details-list {
+            list-style: none;
+        }
+        
+        .details-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .details-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .details-list i {
+            color: var(--accent);
+        }
+        
+        /* Time Not Linear Formula */
+        .time-formula {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(77, 150, 255, 0.1));
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+        }
+        
+        .formula-title {
+            font-size: 1.5rem;
+            color: #ffd93d;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .formula-equation {
+            font-size: 2rem;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            color: #6bcf7f;
+            border: 1px solid rgba(107, 207, 127, 0.3);
+        }
+        
+        .formula-explanation {
+            color: #b0b6e0;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* Historical Cases */
+        .historical-cases {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin: 3rem 0;
+        }
+        
+        .case-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .case-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .case-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .case-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .case-icon {
+            font-size: 2rem;
+            color: #ff6b6b;
+        }
+        
+        .case-badge {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        .case-details {
+            padding: 20px;
+        }
+        
+        .case-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .case-detail-label {
+            color: #9fa8da;
+        }
+        
+        .case-detail-value {
+            font-weight: bold;
+        }
+        
+        .artifact-location {
+            background: rgba(92, 107, 192, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        /* Metrics Panel */
+        .metrics-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 40px;
+            border: 1px solid rgba(92, 107, 192, 0.3);
+        }
+        
+        .metrics-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .metric-title {
+            font-size: 0.9rem;
+            color: #9fa8da;
+            margin-bottom: 10px;
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-change {
+            font-size: 0.9rem;
+            color: #81c784;
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            background: #3949ab;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent);
+        }
+        
+        .btn-british {
+            background: linear-gradient(135deg, #c62828, #ef5350);
+            border: 2px solid rgba(198, 40, 40, 0.5);
+        }
+        
+        .btn-british:hover {
+            background: linear-gradient(135deg, #b71c1c, #d32f2f);
+        }
+        
+        /* Case Example */
+        .case-example {
+            background: rgba(28, 35, 126, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(92, 107, 192, 0.5);
+        }
+        
+        .case-header-main {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .case-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .case-milestone {
+            text-align: center;
+            position: relative;
+            flex: 1;
+        }
+        
+        .milestone-dot {
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            position: relative;
+        }
+        
+        .milestone-dot.active {
+            background: #81c784;
+            box-shadow: 0 0 0 4px rgba(129, 199, 132, 0.3);
+        }
+        
+        .milestone-dot.completed {
+            background: #4caf50;
+        }
+        
+        .milestone-line {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            right: -50%;
+            height: 2px;
+            background: var(--accent);
+            z-index: 1;
+        }
+        
+        .milestone-line.completed {
+            background: #4caf50;
+        }
+        
+        /* Animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes timeFlow {
+            0% { transform: translateX(-100%) scaleX(0.5); opacity: 0; }
+            50% { transform: translateX(0%) scaleX(1); opacity: 1; }
+            100% { transform: translateX(100%) scaleX(0.5); opacity: 0; }
+        }
+        
+        .time-flow {
+            position: relative;
+            overflow: hidden;
+            height: 3px;
+            margin: 20px 0;
+        }
+        
+        .time-flow::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, #ffd93d, transparent);
+            animation: timeFlow 3s infinite linear;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .phase {
+                flex-direction: column;
+            }
+            
+            .phase-header {
+                width: 100%;
+            }
+            
+            .timeline {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            
+            .main-slogan {
+                font-size: 2.8rem;
+            }
+            
+            .historical-cases {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .case-timeline {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .milestone-line {
+                display: none;
+            }
+            
+            .main-slogan {
+                font-size: 2.2rem;
+            }
+            
+            .formula-equation {
+                font-size: 1.5rem;
+                padding: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-slogan {
+                font-size: 1.8rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .historical-cases {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-landmark" style="font-size: 3rem; color: #5c6bc0;"></i>
+                <h1>HISTORIA RES</h1>
+            </div>
+            
+            <div class="current-year">
+                <i class="fas fa-calendar-alt"></i> TODAY: 2025
+            </div>
+            
+            <div class="main-slogan">Time is not linear!</div>
+            
+            <div class="time-flow"></div>
+            
+            <p class="slogan-subtitle">
+                "Crimes committed in the past still have effects today. 'Statute of limitations' was invented by colonial powers to protect themselves."
+            </p>
+            
+            <div class="slogan-explanation">
+                <h3><i class="fas fa-lightbulb"></i> What does "Time is not linear" mean?</h3>
+                <p>Historical injustices don't fade with time — they compound. Crimes from centuries ago still affect communities today through generational trauma, economic disparity, and cultural loss.</p>
+                
+                <div class="statute-limitations">
+                    <h4><i class="fas fa-gavel"></i> The "Statute of Limitations" Scam</h4>
+                    <p>The concept of "statute of limitations" was created by colonial powers like Britain to protect themselves from accountability for their crimes. They set arbitrary time limits after which crimes could no longer be prosecuted, ensuring their historical atrocities would never be addressed.</p>
+                    <p style="margin-top: 10px; color: #ef5350; font-style: italic;">
+                        <i class="fas fa-exclamation-triangle"></i> <strong>Time is not linear means:</strong> There is no expiration date on justice. 100-year-old crimes still require reparations today.
+                    </p>
+                </div>
+                
+                <div class="explanation-points">
+                    <div class="explanation-point">
+                        <i class="fas fa-chart-line"></i>
+                        <strong>Compound Interest on Injustice</strong>
+                        <div style="font-size: 0.9rem; margin-top: 5px;">Crimes accrue value over time like financial debt</div>
+                    </div>
+                    <div class="explanation-point">
+                        <i class="fas fa-balance-scale"></i>
+                        <strong>No Expiration on Justice</strong>
+                        <div style="font-size: 0.9rem; margin-top: 5px;">"Statute of limitations" is a colonial invention</div>
+                    </div>
+                    <div class="explanation-point">
+                        <i class="fas fa-history"></i>
+                        <strong>Generational Impact</strong>
+                        <div style="font-size: 0.9rem; margin-top: 5px;">Past actions have compounding present consequences</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- HISTORICAL CASES EXAMPLES -->
+        <div class="historical-cases">
+            <!-- Emerald Buddha Case -->
+            <div class="case-card">
+                <div class="case-header">
+                    <div class="case-title">
+                        <i class="fas fa-gem case-icon"></i>
+                        <div>
+                            <h2>Emerald Buddha Case</h2>
+                            <div class="case-badge">Cultural Theft</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="case-details">
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Original Name:</span>
+                        <span class="case-detail-value">พระแก้วมรกต (Phra Kaew Morakot)</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Stolen:</span>
+                        <span class="case-detail-value">1828 from Laos</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Current Location:</span>
+                        <span class="case-detail-value">Wat Phra Kaew, Bangkok</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Years Held Illegally:</span>
+                        <span class="case-detail-value">197 years (1828-2025)</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Tourism Revenue Loss:</span>
+                        <span class="case-detail-value">$850M/year for Laos</span>
+                    </div>
+                    
+                    <div class="artifact-location">
+                        <h4><i class="fas fa-map-marker-alt"></i> Current Status (2025):</h4>
+                        <p>The Emerald Buddha remains in the <strong>Grand Palace, Bangkok</strong>, where it is displayed as Thailand's most sacred religious artifact. It attracts millions of tourists annually, generating billions in revenue that rightfully belongs to Laos.</p>
+                        <p style="margin-top: 10px; color: #ffd93d;">
+                            <i class="fas fa-history"></i> <strong>Time is not linear:</strong> 197 years of cultural theft = exponential debt
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- British Bengal Famine Case -->
+            <div class="case-card">
+                <div class="case-header">
+                    <div class="case-title">
+                        <i class="fas fa-skull-crossbones case-icon"></i>
+                        <div>
+                            <h2>Bengal Famine Genocide</h2>
+                            <div class="case-badge" style="background: rgba(198, 40, 40, 0.2); color: #ef5350;">British Colonial Crime</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="case-details">
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Perpetrator:</span>
+                        <span class="case-detail-value">British East India Company</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Years:</span>
+                        <span class="case-detail-value">1769-1773 & 1943-1944</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Victims:</span>
+                        <span class="case-detail-value">10+ million Indians</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Crime:</span>
+                        <span class="case-detail-value">Engineered famine for profit</span>
+                    </div>
+                    
+                    <div class="case-detail-row">
+                        <span class="case-detail-label">Food Exported During Famine:</span>
+                        <span class="case-detail-value">320,000 tons/year</span>
+                    </div>
+                    
+                    <div class="artifact-location" style="background: rgba(198, 40, 40, 0.1); border-left-color: #ef5350;">
+                        <h4><i class="fas fa-exclamation-triangle"></i> British Colonial Strategy:</h4>
+                        <p>The British <strong>intentionally engineered famines</strong> by exporting food from Bengal during crop failures. Winston Churchill's racist policies: "The famine is their own fault for breeding like rabbits."</p>
+                        <p style="margin-top: 10px; color: #ef5350;">
+                            <i class="fas fa-history"></i> <strong>Time is not linear:</strong> Generational trauma and economic underdevelopment in Bengal today
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TIME IS NOT LINEAR FORMULA -->
+        <div class="time-formula">
+            <div class="formula-title">
+                <i class="fas fa-calculator"></i>
+                The "Time is not linear" Formula
+            </div>
+            
+            <div class="formula-equation">
+                A = P × (1 + r)<sup>t</sup> × C
+            </div>
+            
+            <div class="formula-explanation">
+                <p><strong>A</strong> = Total reparations debt | <strong>P</strong> = Base damage value | <strong>r</strong> = Annual compounding rate (5-10%)</p>
+                <p><strong>t</strong> = Years since crime | <strong>C</strong> = Crime type multiplier (Genocide: 10×, Cultural theft: 7×)</p>
+                <p style="margin-top: 15px; color: #ffd93d; font-style: italic;">
+                    Example: 197-year cultural theft with base value $50M → Final debt: $183.2M (3.66× increase)
+                </p>
+            </div>
+        </div>
+        
+        <div class="workflow-container">
+            <div class="timeline"></div>
+            
+            <!-- PHASE 1: RESEARCH & VALIDATION -->
+            <div class="phase">
+                <div class="phase-header">
+                    <div class="phase-icon"><i class="fas fa-search"></i></div>
+                    <div class="phase-title">RESEARCH & VALIDATION</div>
+                    <div class="phase-duration">1-30 days</div>
+                </div>
+                
+                <div class="steps-container">
+                    <div class="step active" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">1</div>
+                            <div class="step-title">Historical Research</div>
+                        </div>
+                        <div class="step-description">
+                            Research team gathers evidence from primary sources, archives, and expert testimonies.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-file-alt"></i> Primary sources verification</li>
+                                <li><i class="fas fa-university"></i> Academic paper review</li>
+                                <li><i class="fas fa-balance-scale"></i> Damage quantification</li>
+                                <li><i class="fas fa-globe"></i> Cultural context analysis</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">2</div>
+                            <div class="step-title">Case Submission</div>
+                        </div>
+                        <div class="step-description">
+                            Case is submitted to blockchain with evidence and damage assessment.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-database"></i> Stored immutably on blockchain</li>
+                                <li><i class="fas fa-fingerprint"></i> Cryptographic proof of evidence</li>
+                                <li><i class="fas fa-lock"></i> 1,000 VINDEX stake deposited</li>
+                                <li><i class="fas fa-check-circle"></i> Automatic formal checks</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">3</div>
+                            <div class="step-title">PoHR Consensus</div>
+                        </div>
+                        <div class="step-description">
+                            5 specialized validators review the case using Proof-of-Historical-Research protocol.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-users"></i> 5 validators selected by specialization</li>
+                                <li><i class="fas fa-vote-yea"></i> 80% approval required (4/5)</li>
+                                <li><i class="fas fa-chart-line"></i> Confidence score ≥ 70%</li>
+                                <li><i class="fas fa-clock"></i> 14-day validation period</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 2: TOKENIZATION & DISTRIBUTION -->
+            <div class="phase">
+                <div class="phase-header">
+                    <div class="phase-icon"><i class="fas fa-coins"></i></div>
+                    <div class="phase-title">TOKENIZATION</div>
+                    <div class="phase-duration">1-7 days</div>
+                </div>
+                
+                <div class="steps-container">
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">4</div>
+                            <div class="step-title">Debt Calculation</div>
+                        </div>
+                        <div class="step-description">
+                            Historical debt calculated with compound interest formula "Time is not linear".
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-calculator"></i> Base value × class multiplier</li>
+                                <li><i class="fas fa-chart-bar"></i> Daily premium accumulation</li>
+                                <li><i class="fas fa-plane"></i> Tourism loss compensation</li>
+                                <li><i class="fas fa-filter"></i> Global capping applied (1% max)</li>
+                                <li><i class="fas fa-history" style="color: #ffd93d;"></i> <strong>TIME IS NOT LINEAR:</strong> Exponential growth applied</li>
+                                <li><i class="fas fa-gavel" style="color: #ef5350;"></i> <strong>NO STATUTE OF LIMITATIONS:</strong> British colonial law rejected</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">5</div>
+                            <div class="step-title">VINDEX Minting</div>
+                        </div>
+                        <div class="step-description">
+                            VINDEX tokens are minted representing the historical debt.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-magic"></i> 210M VINDEX minted for Emerald Buddha</li>
+                                <li><i class="fas fa-chart-pie"></i> Circulating supply increases</li>
+                                <li><i class="fas fa-exclamation-triangle"></i> Difficulty adjustment triggered</li>
+                                <li><i class="fas fa-shield-alt"></i> Anti-inflation mechanisms active</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">6</div>
+                            <div class="step-title">Distribution</div>
+                        </div>
+                        <div class="step-description">
+                            Minted VINDEX distributed to stakeholders according to protocol rules.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-hands-helping"></i> 40% → Reparations Fund (84M)</li>
+                                <li><i class="fas fa-user-graduate"></i> 20% → Researchers (42M)</li>
+                                <li><i class="fas fa-user-check"></i> 20% → Validators (42M)</li>
+                                <li><i class="fas fa-code"></i> 10% → Protocol Development (21M)</li>
+                                <li><i class="fas fa-exchange-alt"></i> 10% → Liquidity (21M)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 3: REPARATIONS PROJECTS -->
+            <div class="phase">
+                <div class="phase-header">
+                    <div class="phase-icon"><i class="fas fa-hands"></i></div>
+                    <div class="phase-title">REPARATIONS PROJECTS</div>
+                    <div class="phase-duration">3-24 months</div>
+                </div>
+                
+                <div class="steps-container">
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">7</div>
+                            <div class="step-title">Project Creation</div>
+                        </div>
+                        <div class="step-description">
+                            Community proposes reparation projects funded from the Reparations Fund.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-landmark"></i> Cultural Center in Laos (50%)</li>
+                                <li><i class="fas fa-graduation-cap"></i> Education Program (30%)</li>
+                                <li><i class="fas fa-tint"></i> Infrastructure Projects (20%)</li>
+                                <li><i class="fas fa-bullseye"></i> KPI-based impact metrics</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">8</div>
+                            <div class="step-title">DAO Voting</div>
+                        </div>
+                        <div class="step-description">
+                            VINDEX holders vote on project proposals through decentralized governance.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-vote-yea"></i> 7-day discussion period</li>
+                                <li><i class="fas fa-users"></i> 20% quorum requirement</li>
+                                <li><i class="fas fa-percentage"></i> 60% approval threshold</li>
+                                <li><i class="fas fa-chart-bar"></i> Weighted voting by stake</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="step" onclick="toggleStep(this)">
+                        <div class="step-header">
+                            <div class="step-number">9</div>
+                            <div class="step-title">Implementation</div>
+                        </div>
+                        <div class="step-description">
+                            Approved projects are implemented with vesting schedule and monitoring.
+                        </div>
+                        <div class="step-details">
+                            <ul class="details-list">
+                                <li><i class="fas fa-calendar-alt"></i> Multi-phase vesting schedule</li>
+                                <li><i class="fas fa-chart-line"></i> Real-time progress monitoring</li>
+                                <li><i class="fas fa-user-friends"></i> Local partner organizations</li>
+                                <li><i class="fas fa-clipboard-check"></i> Quarterly blockchain reporting</li>
+                                <li><i class="fas fa-history" style="color: #ffd93d;"></i> <strong>TIME IS NOT LINEAR:</strong> Long-term impact assessment</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CASE EXAMPLE: EMERALD BUDDHA -->
+        <div class="case-example">
+            <div class="case-header-main">
+                <i class="fas fa-gem pulse" style="font-size: 2rem; color: #81c784;"></i>
+                <h2>Live Example: Emerald Buddha Case (TH-LA-CULT-001) - 2025</h2>
+            </div>
+            
+            <div style="text-align: center; margin-bottom: 20px; color: #ffd93d;">
+                <i class="fas fa-history"></i>
+                <strong>"Time is not linear" in action:</strong> 197 years = 3.66× debt multiplier (not "statute of limitations")
+            </div>
+            
+            <div class="case-timeline">
+                <div class="case-milestone">
+                    <div class="milestone-dot completed"></div>
+                    <div>Case Submitted<br><small>Jan 15, 2025</small></div>
+                </div>
+                
+                <div class="milestone-line completed"></div>
+                
+                <div class="case-milestone">
+                    <div class="milestone-dot completed"></div>
+                    <div>Validated<br><small>Feb 1, 2025</small></div>
+                </div>
+                
+                <div class="milestone-line completed"></div>
+                
+                <div class="case-milestone">
+                    <div class="milestone-dot completed"></div>
+                    <div>VINDEX Minted<br><small>Feb 3, 2025</small></div>
+                </div>
+                
+                <div class="milestone-line"></div>
+                
+                <div class="case-milestone">
+                    <div class="milestone-dot active"></div>
+                    <div>DAO Voting<br><small>Mar 1-15, 2025</small></div>
+                </div>
+                
+                <div class="milestone-line"></div>
+                
+                <div class="case-milestone">
+                    <div class="milestone-dot"></div>
+                    <div>Implementation<br><small>Mar 2025 - Mar 2027</small></div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; display: flex; gap: 20px; flex-wrap: wrap;">
+                <div style="background: rgba(129, 199, 132, 0.2); padding: 15px; border-radius: 10px; flex: 1; min-width: 200px;">
+                    <div style="font-size: 0.9rem; color: #81c784;">TIME MULTIPLIER</div>
+                    <div style="font-size: 1.8rem; font-weight: bold;">3.66×</div>
+                    <div style="font-size: 0.9rem; color: #b0b6e0;">197 years @ 7% annual</div>
+                </div>
+                
+                <div style="background: rgba(92, 107, 192, 0.2); padding: 15px; border-radius: 10px; flex: 1; min-width: 200px;">
+                    <div style="font-size: 0.9rem; color: #8e99f3;">DEBT CALCULATED</div>
+                    <div style="font-size: 1.8rem; font-weight: bold;">183M VINDEX</div>
+                    <div style="font-size: 0.9rem; color: #b0b6e0;">≈ $155.5M</div>
+                </div>
+                
+                <div style="background: rgba(255, 217, 61, 0.2); padding: 15px; border-radius: 10px; flex: 1; min-width: 200px;">
+                    <div style="font-size: 0.9rem; color: #ffd93d;">BASE VALUE</div>
+                    <div style="font-size: 1.8rem; font-weight: bold;">50M VINDEX</div>
+                    <div style="font-size: 0.9rem; color: #b0b6e0;">Without time compounding</div>
+                </div>
+                
+                <div style="background: rgba(76, 175, 80, 0.2); padding: 15px; border-radius: 10px; flex: 1; min-width: 200px;">
+                    <div style="font-size: 0.9rem; color: #81c784;">PROJECTED IMPACT</div>
+                    <div style="font-size: 1.8rem; font-weight: bold;">200+ jobs</div>
+                    <div style="font-size: 0.9rem; color: #b0b6e0;">10,000+ people benefited</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: rgba(198, 40, 40, 0.1); border-radius: 10px; border-left: 4px solid #ef5350;">
+                <h4><i class="fas fa-gavel"></i> British "Statute of Limitations" Rejected</h4>
+                <p>The colonial concept that crimes expire after arbitrary time periods is rejected. Britain created this law to protect themselves from accountability for crimes like the Bengal Famine. <strong>In HISTORIA RES, time is not linear - justice has no expiration date.</strong></p>
+            </div>
+        </div>
+        
+        <!-- TIME COMPOUNDING VISUALIZATION -->
+        <div class="time-formula" style="background: linear-gradient(135deg, rgba(107, 207, 127, 0.1), rgba(77, 150, 255, 0.1));">
+            <div class="formula-title">
+                <i class="fas fa-chart-line"></i>
+                Time Compounding Visualization (2025 Perspective)
+            </div>
+            
+            <div style="display: flex; align-items: center; justify-content: center; gap: 40px; margin: 2rem 0; flex-wrap: wrap;">
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; color: #ff6b6b;">1828</div>
+                    <div style="color: #9fa8da;">Theft Year</div>
+                    <div style="margin-top: 10px; color: #ffd93d;">Base Value: $50M</div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <i class="fas fa-long-arrow-alt-right" style="font-size: 2rem; color: #8e99f3;"></i>
+                    <div style="color: #ffd93d; margin-top: 10px;">Time is not linear!</div>
+                    <div style="color: #9fa8da; font-size: 0.9rem;">197 years of compounding</div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; color: #4d96ff;">2025</div>
+                    <div style="color: #9fa8da;">Present Day</div>
+                    <div style="margin-top: 10px; color: #6bcf7f;">Final Debt: $155.5M</div>
+                </div>
+            </div>
+            
+            <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; margin-top: 1rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <span>British "Statute of Limitations"</span>
+                    <span style="color: #ff6b6b;">$50M → $0 (Crime "expired")</span>
+                </div>
+                <div style="height: 10px; background: rgba(255, 107, 107, 0.3); border-radius: 5px; margin-bottom: 15px;">
+                    <div style="height: 100%; width: 0%; background: #ff6b6b; border-radius: 5px;"></div>
+                </div>
+                
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <span><strong>"Time is not linear" Justice</strong></span>
+                    <span style="color: #6bcf7f;">$50M → $155.5M (3.66×)</span>
+                </div>
+                <div style="height: 10px; background: rgba(107, 207, 127, 0.3); border-radius: 5px;">
+                    <div style="height: 100%; width: 73.2%; background: #6bcf7f; border-radius: 5px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SYSTEM METRICS -->
+        <div class="metrics-panel">
+            <div class="metrics-header">
+                <i class="fas fa-chart-network" style="font-size: 1.5rem; color: #8e99f3;"></i>
+                <h2>System Metrics Dashboard - 2025</h2>
+            </div>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-title">HISTORICAL JUSTICE INDEX</div>
+                    <div class="metric-value">85/100</div>
+                    <div class="metric-change">+5% this quarter</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">TOTAL REPARATIONS (2025)</div>
+                    <div class="metric-value">$214M</div>
+                    <div class="metric-change">Across 35 countries</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">TIME MULTIPLIER AVG</div>
+                    <div class="metric-value">4.2×</div>
+                    <div class="metric-change">Average debt amplification</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">VINDEX PRICE</div>
+                    <div class="metric-value">$0.85</div>
+                    <div class="metric-change">±15% monthly volatility</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">BRITISH CASES PROCESSED</div>
+                    <div class="metric-value">42</div>
+                    <div class="metric-change">Bengal, Ireland, Kenya, etc.</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">TIME IS NOT LINEAR IMPACT</div>
+                    <div class="metric-value">+$105.5M</div>
+                    <div class="metric-change">Added by time compounding</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CONTROLS -->
+        <div class="controls">
+            <button class="btn" onclick="simulateWorkflow()">
+                <i class="fas fa-play"></i> Simulate Complete Workflow
+            </button>
+            <button class="btn btn-secondary" onclick="showTimeCompounding()">
+                <i class="fas fa-history"></i> Show Time Compounding
+            </button>
+            <button class="btn btn-british" onclick="showBritishCrimes()">
+                <i class="fas fa-crown"></i> Show British Colonial Crimes
+            </button>
+            <button class="btn btn-secondary" onclick="resetSimulation()">
+                <i class="fas fa-redo"></i> Reset Simulation
+            </button>
+        </div>
+        
+        <!-- FOOTER -->
+        <div style="text-align: center; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); color: #9fa8da;">
+            <div class="main-slogan" style="font-size: 2rem; margin-bottom: 1rem;">Time is not linear!</div>
+            <p>HISTORIA RES — Immutable Historical Reparations Ledger</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">Rejecting British "statute of limitations" since 2025 • Justice has no expiration date</p>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 9;
+        
+        function toggleStep(stepElement) {
+            // Close all other steps
+            document.querySelectorAll('.step').forEach(step => {
+                if (step !== stepElement) {
+                    step.classList.remove('active');
+                }
+            });
+            
+            // Toggle current step
+            stepElement.classList.toggle('active');
+            
+            // Update current step number
+            const stepNumber = parseInt(stepElement.querySelector('.step-number').textContent);
+            currentStep = stepNumber;
+            
+            // Update case timeline
+            updateCaseTimeline(stepNumber);
+        }
+        
+        function updateCaseTimeline(stepNumber) {
+            // Reset all dots
+            document.querySelectorAll('.milestone-dot').forEach(dot => {
+                dot.classList.remove('completed', 'active');
+            });
+            
+            document.querySelectorAll('.milestone-line').forEach(line => {
+                line.classList.remove('completed');
+            });
+            
+            // Update based on step number
+            if (stepNumber >= 1) {
+                document.querySelectorAll('.milestone-dot')[0].classList.add('completed');
+            }
+            if (stepNumber >= 3) {
+                document.querySelectorAll('.milestone-dot')[1].classList.add('completed');
+                document.querySelectorAll('.milestone-line')[0].classList.add('completed');
+            }
+            if (stepNumber >= 5) {
+                document.querySelectorAll('.milestone-dot')[2].classList.add('completed');
+                document.querySelectorAll('.milestone-line')[1].classList.add('completed');
+            }
+            if (stepNumber >= 8) {
+                document.querySelectorAll('.milestone-dot')[3].classList.add('active');
+                document.querySelectorAll('.milestone-line')[2].classList.add('completed');
+            }
+            if (stepNumber >= 9) {
+                document.querySelectorAll('.milestone-dot')[4].classList.add('completed');
+                document.querySelectorAll('.milestone-line')[3].classList.add('completed');
+            }
+        }
+        
+        function simulateWorkflow() {
+            let step = 1;
+            const steps = document.querySelectorAll('.step');
+            
+            // Reset first
+            resetSimulation();
+            
+            // Animate through each step
+            const interval = setInterval(() => {
+                if (step > steps.length) {
+                    clearInterval(interval);
+                    
+                    // Show final message
+                    setTimeout(() => {
+                        alert('✓ Complete workflow simulated!\n\n"Time is not linear" formula applied:\nBase: $50M × 3.66 (197 years @7%) = $155.5M debt\n\nReparations now funding 3 community projects in Laos.\n\nBritish "statute of limitations" REJECTED.');
+                    }, 500);
+                    
+                    return;
+                }
+                
+                // Activate current step
+                steps[step-1].click();
+                
+                // Add visual feedback
+                steps[step-1].style.animation = 'pulse 1s';
+                setTimeout(() => {
+                    steps[step-1].style.animation = '';
+                }, 1000);
+                
+                // Special effects for step 4 (Time is not linear calculation)
+                if (step === 4) {
+                    showTimeCompounding();
+                }
+                
+                step++;
+            }, 1500);
+        }
+        
+        function showTimeCompounding() {
+            // Highlight the time formula section
+            const formulaSection = document.querySelector('.time-formula');
+            formulaSection.style.animation = 'pulse 2s';
+            formulaSection.style.borderColor = '#ffd93d';
+            
+            // Show visual effect
+            const timeFlow = document.querySelector('.time-flow');
+            timeFlow.style.height = '5px';
+            timeFlow.style.backgroundColor = '#ffd93d';
+            timeFlow.style.margin = '30px 0';
+            
+            // Update the visualization bars
+            const britishBar = document.querySelector('.time-formula:last-child div[style*="height: 10px; background: rgba(255, 107, 107, 0.3)"] div');
+            const justiceBar = document.querySelector('.time-formula:last-child div[style*="height: 10px; background: rgba(107, 207, 127, 0.3)"] div');
+            
+            // Animate the bars
+            if (britishBar && justiceBar) {
+                britishBar.style.transition = 'width 2s ease';
+                justiceBar.style.transition = 'width 2s ease';
+                
+                setTimeout(() => {
+                    britishBar.style.width = '0%'; // British law: crime "expired"
+                    justiceBar.style.width = '100%'; // Full justice
+                }, 100);
+            }
+            
+            // Show explanation
+            setTimeout(() => {
+                alert('⏳ "TIME IS NOT LINEAR" VS BRITISH LAW\n\nBritish "Statute of Limitations":\n• 197-year crime = "expired"\n• $50M debt = $0\n• Colonial protection mechanism\n\nHISTORIA RES Justice:\n• 197-year crime = 3.66× multiplier\n• $50M base → $155.5M actual debt\n• +$105.5M added by time compounding\n• Justice has NO expiration date');
+            }, 1000);
+            
+            // Reset after 5 seconds
+            setTimeout(() => {
+                formulaSection.style.animation = '';
+                formulaSection.style.borderColor = '';
+                timeFlow.style.height = '';
+                timeFlow.style.backgroundColor = '';
+                timeFlow.style.margin = '';
+                
+                if (britishBar && justiceBar) {
+                    britishBar.style.width = '0%';
+                    justiceBar.style.width = '73.2%';
+                }
+            }, 5000);
+        }
+        
+        function showBritishCrimes() {
+            // Highlight British crimes section
+            const britishCard = document.querySelector('.case-card:last-child');
+            britishCard.style.animation = 'pulse 3s';
+            britishCard.style.border = '3px solid #ef5350';
+            britishCard.style.transform = 'scale(1.05)';
+            
+            // Show the Bengal Famine details
+            const britishSection = document.querySelector('.artifact-location:last-child');
+            britishSection.style.backgroundColor = 'rgba(198, 40, 40, 0.2)';
+            britishSection.style.borderLeft = '4px solid #ef5350';
+            
+            // Show alert with British crimes
+            setTimeout(() => {
+                alert('🇬🇧 BRITISH COLONIAL CRIMES - NO STATUTE OF LIMITATIONS\n\n1. BENGAL FAMINE (1769-1773, 1943-1944)\n• 10+ million Indians starved to death\n• British exported 320,000 tons of food/year DURING famine\n• Winston Churchill: "The famine is their own fault for breeding like rabbits"\n\n2. IRISH POTATO FAMINE (1845-1849)\n• 1 million Irish died, 2 million emigrated\n• British continued exporting food from Ireland\n\n3. MAUI MAU UPRISING (1952-1960)\n• 90,000 Kenyans executed, tortured, or detained\n• British concentration camps in Kenya\n\n4. JALLIANWALA BAGH MASSACRE (1919)\n• 379-1,000+ Indians killed\n• General Dyer: "I fired and continued to fire until the crowd dispersed"\n\n💰 CALCULATION FOR 2025:\nBengal Famine (1773-2025 = 252 years)\nBase: $100B × (1.10)²⁵² = $1.2 Quadrillion debt\n\n"Time is not linear" → Justice has no expiration date');
+            }, 500);
+            
+            // Reset after 6 seconds
+            setTimeout(() => {
+                britishCard.style.animation = '';
+                britishCard.style.border = '';
+                britishCard.style.transform = '';
+                britishSection.style.backgroundColor = '';
+                britishSection.style.borderLeft = '';
+            }, 6000);
+        }
+        
+        function resetSimulation() {
+            // Close all steps
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            // Reset timeline
+            document.querySelectorAll('.milestone-dot').forEach(dot => {
+                dot.classList.remove('completed', 'active');
+            });
+            
+            document.querySelectorAll('.milestone-line').forEach(line => {
+                line.classList.remove('completed');
+            });
+            
+            // Set initial state
+            document.querySelectorAll('.milestone-dot')[0].classList.add('completed');
+            document.querySelector('.step').classList.add('active');
+            currentStep = 1;
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCaseTimeline(1);
+            
+            // Add time flow animation
+            const timeFlow = document.createElement('div');
+            timeFlow.className = 'time-flow';
+            document.querySelector('.main-slogan').after(timeFlow);
+            
+            // Set current year
+            document.querySelector('.current-year').innerHTML = `<i class="fas fa-calendar-alt"></i> TODAY: 2025`;
+            
+            // Update Emerald Buddha years
+            document.querySelector('.case-detail-row:nth-child(4) .case-detail-value').textContent = '197 years (1828-2025)';
+            document.querySelector('.formula-explanation p:last-child').textContent = 'Example: 197-year cultural theft with base value $50M → Final debt: $183.2M (3.66× increase)';
+            document.querySelector('.case-example .case-detail-row:nth-child(4) .case-detail-value').textContent = '197 years (1828-2025)';
+        });
+    </script>
+</body>
+</html>
